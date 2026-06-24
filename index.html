@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Süper Doğum Günü Macerası!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        // Global error logging to assist debugging
+        window.onerror = function(message, source, lineno, colno, error) {
+            const errDiv = document.createElement('div');
+            errDiv.style.position = 'fixed';
+            errDiv.style.top = '0';
+            errDiv.style.left = '0';
+            errDiv.style.width = '100%';
+            errDiv.style.backgroundColor = '#ff4757';
+            errDiv.style.color = 'white';
+            errDiv.style.padding = '15px';
+            errDiv.style.zIndex = '99999';
+            errDiv.style.fontFamily = 'monospace';
+            errDiv.style.fontSize = '12px';
+            errDiv.style.whiteSpace = 'pre-wrap';
+            errDiv.innerText = 'JS Error: ' + message + '\nSource: ' + source + ' (Line ' + lineno + ':' + colno + ')';
+            document.body.appendChild(errDiv);
+            return false;
+        };
+    </script>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- HUD (Heads-Up Display) -->
+        <div id="hud">
+            <div class="hud-item">SKOR: <span id="hud-score">00000</span></div>
+            <div class="hud-item">CAN: <span id="hud-lives">❤️❤️❤️</span></div>
+            <div class="hud-item">HEDEF: <span id="hud-target">Gülşimal @ Nanoclouds</span></div>
+            <div id="mute-btn" onclick="toggleMute()" title="Müzik Aç/Kapat">🔊</div>
+        </div>
+
+        <!-- Canvas for rendering game -->
+        <canvas id="gameCanvas" width="900" height="500"></canvas>
+
+        <!-- Confetti Canvas for Win Screen -->
+        <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+        <!-- Start Screen Overlay -->
+        <div id="start-screen" class="overlay">
+            <h1>SÜPER DOĞUM GÜNÜ</h1>
+            <h2>MACERASI 🎂</h2>
+            
+            <div class="setup-panel">
+                <div class="setup-title">Oyunu Özelleştir</div>
+                
+                <div class="input-group">
+                    <label for="player-name">Doğum Günü Sahibi (Arkadaşının Adı):</label>
+                    <input type="text" id="player-name" value="Doğum Günü Kahramanı" placeholder="Adını yaz...">
+                </div>
+
+                <div class="input-group">
+                    <label>Arkadaşının Kafasını Yükle (İsteğe Bağlı Fotoğraf):</label>
+                    <div class="file-upload-wrapper">
+                        <span class="file-upload-label" id="upload-status">Fotoğraf Seç veya Sürükle (PNG/JPG)</span>
+                        <input type="file" id="avatar-input" accept="image/*">
+                    </div>
+                    <div class="preview-avatar-container">
+                        <img id="avatar-preview" class="preview-avatar" alt="Kafa önizleme">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="startGame()">OYUNU BAŞLAT 🎮</button>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="gameover-screen" class="overlay hidden">
+            <div class="screen-title">GAME OVER 😢</div>
+            <p class="screen-text">Cinpop, Gülşimalades veya Ali Hoca'ya yakalandın ya da uçurumdan düştün! Tekrar denemek ister misin?</p>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">Toplam Skor</div>
+                    <div class="stat-value" id="gameover-score">0</div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="restartGame()">TEKRAR DENE 🔄</button>
+        </div>
+
+        <!-- Win Screen (Birthday Celebration) -->
+        <div id="win-screen" class="overlay hidden">
+            <div class="screen-title">İYİ Kİ DOĞDUN! 🎉</div>
+            <p class="screen-text">Tebrikler! Engelleri aştın, canavarları geçtin ve Nanoclouds'ta çalışan <strong style="color: var(--secondary);">Gülşimal</strong>'e ulaştın!</p>
+            
+            <div class="birthday-wish-card">
+                <h3>İyi ki Varsın <span id="win-friend-name" style="color: var(--primary);">Kahraman</span>!</h3>
+                <p>Yeni yaşın sana sağlık, mutluluk, başarı ve bol kodlamalı harika günler getirsin! 🥳🎈🍰</p>
+            </div>
+
+            <div class="stats" style="margin-top: 15px;">
+                <div class="stat-box">
+                    <div class="stat-label">Skorun</div>
+                    <div class="stat-value" id="win-score">0</div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="restartGame()">TEKRAR OYNA 🎮</button>
+        </div>
+
+        <!-- Mobile Touch Controls -->
+        <div id="mobile-controls">
+            <div class="control-group">
+                <button class="ctrl-btn" id="btn-left">◀</button>
+                <button class="ctrl-btn" id="btn-right">▶</button>
+            </div>
+            <div class="control-group">
+                <button class="ctrl-btn" id="btn-jump">JUMP</button>
+            </div>
+        </div>
+
+        <!-- Instructions for keyboard -->
+        <div class="control-instructions" id="control-hint">
+            Hareket: Yön Tuşları / WASD | Zıplama: Boşluk (Space) / W / YUKARI Tuşu
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+    <script>
+        // Mute helper for UI
+        function toggleMute() {
+            const isMuted = audioManager.toggleMute();
+            document.getElementById('mute-btn').innerText = isMuted ? '🔇' : '🔊';
+        }
+    </script>
+</body>
+</html>
